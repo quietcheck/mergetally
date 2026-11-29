@@ -1,0 +1,59 @@
+name: mergetally
+description: Reports changes to the default branch that landed without approval from a person other than the author. Read-only; changes nothing.
+inputs:
+  days:
+    description: How many days back to look (1-90). Admin bypasses can be checked for at most 28 days.
+    required: false
+    default: "7"
+  allow-bots:
+    description: Bot logins whose pull requests may merge without human approval, separated by commas or newlines (for example dependabot[bot]).
+    required: false
+    default: ""
+  agent-logins:
+    description: Logins of AI coding agents. Empty uses Copilot, copilot-swe-agent, copilot-swe-agent[bot].
+    required: false
+    default: ""
+  bypass-token:
+    description: Optional token with Administration Read-only on this repository, stored as a secret. Without it, admin bypasses are reported as not checked.
+    required: false
+    default: ""
+  max-requests:
+    description: Upper limit on GitHub API requests per run (10-5000). Data beyond it is reported as unknown.
+    required: false
+    default: "900"
+  record-input:
+    description: If true, also writes the normalized input (normalized-input.json) and the raw API responses (raw-responses.json, without headers, emails, git names or signatures) to a separate folder (output debug-dir), for troubleshooting. They still contain logins, titles, pull request descriptions and commit messages; do not publish them.
+    required: false
+    default: "false"
+  github-token:
+    description: Token for reading the repository. Needs contents read and pull-requests read.
+    required: false
+    default: ${{ github.token }}
+outputs:
+  status:
+    description: complete or incomplete
+    value: ${{ steps.run.outputs.status }}
+  json-path:
+    description: Path of the JSON report
+    value: ${{ steps.run.outputs.json-path }}
+  dir:
+    description: Folder holding the JSON report (upload it with actions/upload-artifact)
+    value: ${{ steps.run.outputs.dir }}
+  debug-dir:
+    description: Folder holding the record-input files, or empty when record-input is false
+    value: ${{ steps.run.outputs.debug-dir }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      env:
+        INPUT_DAYS: ${{ inputs.days }}
+        INPUT_ALLOW_BOTS: ${{ inputs.allow-bots }}
+        INPUT_AGENT_LOGINS: ${{ inputs.agent-logins }}
+        INPUT_BYPASS_TOKEN: ${{ inputs.bypass-token }}
+        INPUT_MAX_REQUESTS: ${{ inputs.max-requests }}
+        INPUT_RECORD_INPUT: ${{ inputs.record-input }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+        ACTION_DIR: ${{ github.action_path }}
+      run: python3 -I "$ACTION_DIR/main.py"
