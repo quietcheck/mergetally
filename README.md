@@ -64,9 +64,9 @@ jobs:
 The Action analyzes the repository the workflow runs in and uses the
 workflow's own `GITHUB_TOKEN` automatically; you do not pass a token.
 
-`@v0` always points to the newest v0.x release. For supply-chain safety, pin
-both `uses:` lines to a full commit SHA instead, keeping the version as a
-comment:
+`@v0` points to v0.1.1 and is not moved by later releases (v0.1.2 changed only
+the Marketplace listing, not the code). For supply-chain safety, pin both
+`uses:` lines to a full commit SHA instead, keeping the version as a comment:
 
 ```yaml
       - id: tally

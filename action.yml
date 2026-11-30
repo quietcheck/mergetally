@@ -1,5 +1,8 @@
-name: mergetally
-description: Reports changes to the default branch that landed without approval from a person other than the author. Read-only; changes nothing.
+name: mergetally report
+description: Reports default-branch changes that landed without approval from someone other than the author. Read-only.
+branding:
+  icon: git-merge
+  color: gray-dark
 inputs:
   days:
     description: How many days back to look (1-90). Admin bypasses can be checked for at most 28 days.
